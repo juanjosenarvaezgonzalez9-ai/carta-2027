@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1021" />
+  <meta name="description" content="Tienes una carta pendiente para recibir el 2027." />
+
+  <!-- Metadatos para vista previa limpia al compartir por WhatsApp -->
+  <meta property="og:title" content="Tienes una carta pendiente · 2027" />
+  <meta property="og:description" content="Toca para abrir tu carta de Feliz Año Nuevo 2027." />
+  <meta property="og:type" content="website" />
+
+  <title>Para ti · Feliz Año Nuevo 2027</title>
+
+  <!-- Google Fonts opcionales (con fuentes de respaldo elegantes si no hay conexión) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* ==========================================================================
+       PALETA Y VARIABLES PRINCIPALES
+       ========================================================================== */
+    :root {
+      --bg-night-top: #0b1021;
+      --bg-night-bottom: #1b223c;
+      --gold: #e6c785;
+      --gold-soft: rgba(230, 199, 133, 0.45);
+      --gold-faint: rgba(230, 199, 133, 0.18);
+      --gold-deep: #b9934c;
+      --paper-cream: #faf6ee;
+      --paper-cream-shade: #f1e9da;
+      --paper-ink: #2c2723;
+      --paper-ink-soft: #6f655a;
+
+      --env-front: #f2e9da;
+      --env-side: #ebe0ce;
+      --env-bottom: #f5ede0;
+      --env-flap: #f7f0e4;
+      --env-flap-inside: #e6dac6;
+      --env-back: #dfd2bc;
+
+      --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+      /* Textura sutil de grano de papel en SVG embebido (sin archivos externos) */
+      --paper-grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+
+      --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-flap: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ==========================================================================
+       RESET Y BASE MOBILE-FIRST
+       ========================================================================== */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      height: 100%;
+      background-color: var(--bg-night-top);
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      width: 100%;
+      overflow-x: hidden;
+      font-family: var(--font-sans);
+      color: #f3eee4;
+      background:
+        radial-gradient(circle at 50% 38%, rgba(230, 199, 133, 0.08) 0%, transparent 56%),
+        linear-gradient(175deg, var(--bg-night-top) 0%, #121830 52%, var(--bg-night-bottom) 100%);
+      background-attachment: fixed;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ==========================================================================
+       FONDO ANIMADO DE MEDIANOCHE (BOKEH Y DESTELLOS SUAVES)
+       ========================================================================== */
+    #midnight-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ==========================================================================
+       CONTENEDOR PRINCIPAL
+       ========================================================================== */
+    .stage {
+      position: relative;
+      z-index: 1;
+      height: 100vh;
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      padding:
+        max(24px, env(safe-area-inset-top))
+        max(18px, env(safe-area-inset-right))
+        max(28px, env(safe-area-inset-bottom))
+        max(18px, env(safe-area-inset-left));
+    }
+
+    /* ==========================================================================
+       ESCENA DEL SOBRE (PANTALLA INICIAL)
+       ========================================================================== */
+    .envelope-scene {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 390px;
+      transition:
+        opacity 0.65s var(--ease-silk),
+        transform 0.75s var(--ease-silk),
+        visibility 0.65s;
+    }
+
+    .envelope-scene.is-hidden {
+      opacity: 0;
+      transform: translateY(44px) scale(0.94);
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    /* Botón interactivo del sobre */
+    .envelope-trigger {
+      position: relative;
+      display: block;
+      width: min(86vw, 336px);
+      aspect-ratio: 336 / 224;
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      outline: none;
+      perspective: 1100px;
+      transform-style: preserve-3d;
+      transition: transform 0.55s var(--ease-silk);
+      user-select: none;
+    }
+
+    .envelope-trigger::before {
+      content: "";
+      position: absolute;
+      inset: -18px;
+      border-radius: 28px;
+      background: radial-gradient(circle, rgba(230, 199, 133, 0.16) 0%, transparent 68%);
+      opacity: 0.75;
+      transition: opacity 0.5s ease, transform 0.5s ease;
+      pointer-events: none;
+    }
+
+    @media (hover: hover) {
+      .envelope-trigger:hover {
+        transform: translateY(-4px);
+      }
+      .envelope-trigger:hover::before {
+        opacity: 1;
+        transform: scale(1.04);
+      }
+    }
+
+    .envelope-trigger:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 12px;
+      border-radius: 10px;
+    }
+
+    .envelope-trigger:active {
+      transform: scale(0.985);
+    }
+
+    .envelope-body {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 8px;
+      box-shadow:
+        0 26px 56px -14px rgba(3, 6, 16, 0.72),
+        0 10px 24px -10px rgba(3, 6, 16, 0.5),
+        0 0 0 1px rgba(230, 199, 133, 0.16);
+      transform-style: preserve-3d;
+    }
+
+    /* Fondo interior del sobre */
+    .envelope-back {
+      position: absolute;
+      inset: 0;
+      border-radius: 8px;
+      background-color: var(--env-back);
+      background-image:
+        linear-gradient(180deg, rgba(130, 110, 82, 0.22) 0%, rgba(130, 110, 82, 0.04) 45%, transparent 100%),
+        var(--paper-grain);
+      z-index: 1;
+    }
+
+    /* Hoja interna que asoma y se desliza hacia arriba al abrir */
+    .envelope-sheet-clip {
+      position: absolute;
+      left: 5%;
+      right: 5%;
+      bottom: 4%;
+      height: 175%;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 2;
+      border-radius: 0 0 6px 6px;
+    }
+
+    .envelope-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 2%;
+      height: 52%;
+      border-radius: 5px 5px 3px 3px;
+      background-color: var(--paper-cream);
+      background-image:
+        linear-gradient(180deg, #fcf9f3 0%, var(--paper-cream) 100%),
+        var(--paper-grain);
+      box-shadow:
+        0 -2px 14px rgba(38, 28, 16, 0.12),
+        0 2px 10px rgba(10, 14, 30, 0.14);
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      transform: translateY(10%);
+      opacity: 0.96;
+      transition:
+        transform 0.85s var(--ease-silk),
+        opacity 0.5s ease;
+    }
+
+    .envelope-sheet::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1px solid rgba(201, 168, 102, 0.28);
+      border-radius: 2px;
+      pointer-events: none;
+    }
+
+    .sheet-peek-date {
+      font-family: var(--font-sans);
+      font-size: 9px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--paper-ink-soft);
+      margin-top: 2px;
+      opacity: 0.8;
+    }
+
+    .sheet-peek-title {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 15px;
+      color: var(--paper-ink);
+      margin-top: 6px;
+    }
+
+    .sheet-peek-lines {
+      width: 72%;
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      opacity: 0.22;
+    }
+
+    .sheet-peek-lines span {
+      display: block;
+      height: 2px;
+      border-radius: 99px;
+      background: var(--paper-ink);
+    }
+
+    .sheet-peek-lines span:last-child {
+      width: 65%;
+      margin: 0 auto;
+    }
+
+    .envelope-trigger.is-letter-rising .envelope-sheet {
+      transform: translateY(-64%) translateZ(2px);
+    }
+
+    /* Bolsillo frontal del sobre (solapas izquierda, derecha e inferior) */
+    .envelope-front {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      border-radius: 8px;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .envelope-side-left,
+    .envelope-side-right,
+    .envelope-bottom {
+      position: absolute;
+      inset: 0;
+    }
+
+    .envelope-side-left {
+      background-color: var(--env-side);
+      background-image:
+        linear-gradient(110deg, rgba(255, 252, 245, 0.35) 0%, rgba(154, 134, 102, 0.1) 100%),
+        var(--paper-grain);
+      clip-path: polygon(0 0, 52% 52%, 0 100%);
+    }
+
+    .envelope-side-right {
+      background-color: var(--env-side);
+      background-image:
+        linear-gradient(250deg, rgba(255, 252, 245, 0.28) 0%, rgba(140, 120, 90, 0.14) 100%),
+        var(--paper-grain);
+      clip-path: polygon(100% 0, 48% 52%, 100% 100%);
+    }
+
+    .envelope-bottom-shadow {
+      position: absolute;
+      inset: 0;
+      filter: drop-shadow(0 -3px 6px rgba(68, 52, 30, 0.13));
+    }
+
+    .envelope-bottom {
+      background-color: var(--env-bottom);
+      background-image:
+        linear-gradient(180deg, #f8f2e7 0%, var(--env-front) 100%),
+        var(--paper-grain);
+      clip-path: polygon(0 100%, 50% 45%, 100% 100%);
+    }
+
+    /* Solapa superior con apertura real en 3D */
+    .envelope-flap-wrap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 59%;
+      z-index: 4;
+      transform-origin: top center;
+      transform-style: preserve-3d;
+      transition: transform 0.78s var(--ease-flap);
+      pointer-events: none;
+    }
+
+    .envelope-trigger.is-flap-open .envelope-flap-wrap {
+      transform: rotateX(180deg);
+    }
+
+    .envelope-trigger.is-flap-behind .envelope-flap-wrap {
+      z-index: 1;
+    }
+
+    .envelope-trigger.is-flap-open.is-flap-behind .envelope-flap-wrap {
+      transform: rotateX(180deg) translateZ(-2px);
+    }
+
+    .flap-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .flap-front-shadow {
+      position: absolute;
+      inset: 0;
+      filter: drop-shadow(0 5px 8px rgba(45, 34, 20, 0.16));
+    }
+
+    .flap-front {
+      position: absolute;
+      inset: 0;
+      border-radius: 8px 8px 0 0;
+      background-color: var(--env-flap);
+      background-image:
+        linear-gradient(180deg, #faf4ea 0%, #f1e7d6 100%),
+        var(--paper-grain);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+    }
+
+    /* Delicado filete dorado interior en la solapa */
+    .flap-front::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 58%, rgba(208, 174, 106, 0.35) 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+    }
+
+    .flap-back {
+      transform: rotateX(180deg);
+      background-color: var(--env-flap-inside);
+      background-image:
+        linear-gradient(0deg, rgba(125, 104, 74, 0.16) 0%, rgba(250, 244, 232, 0.25) 100%),
+        var(--paper-grain);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+    }
+
+    /* Sello circular dorado con el año 2027 */
+    .wax-seal {
+      position: absolute;
+      top: 57%;
+      left: 50%;
+      z-index: 5;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%) scale(1);
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 32% 28%, #f8e9c2 0%, var(--gold) 38%, #caa45a 76%, #a37d37 100%);
+      box-shadow:
+        0 8px 18px rgba(24, 17, 7, 0.36),
+        0 2px 5px rgba(24, 17, 7, 0.24),
+        inset 0 1px 2px rgba(255, 251, 236, 0.78),
+        inset 0 -3px 6px rgba(104, 74, 24, 0.45);
+      transition:
+        opacity 0.42s ease,
+        transform 0.48s var(--ease-silk);
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    /* Aro interior grabado del sello */
+    .wax-seal::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 248, 224, 0.56);
+      box-shadow: inset 0 1px 2px rgba(107, 77, 26, 0.34);
+    }
+
+    /* Destello sutil que recorre el sello dorado */
+    .wax-seal::after {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: linear-gradient(
+        115deg,
+        transparent 38%,
+        rgba(255, 252, 240, 0.48) 50%,
+        transparent 62%
+      );
+      transform: translateX(-120%);
+      animation: sealShimmer 5.6s var(--ease-silk) infinite;
+    }
+
+    .wax-seal-year {
+      position: relative;
+      z-index: 1;
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: #5b4114;
+      text-shadow: 0 1px 0 rgba(255, 248, 226, 0.55);
+    }
+
+    .envelope-trigger.is-unsealing .wax-seal {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(1.18);
+    }
+
+    @keyframes sealShimmer {
+      0%, 62% {
+        transform: translateX(-120%);
+      }
+      88%, 100% {
+        transform: translateX(120%);
+      }
+    }
+
+    /* Texto discreto debajo del sobre */
+    .envelope-hint {
+      margin-top: 28px;
+      text-align: center;
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 300;
+      letter-spacing: 0.06em;
+      color: rgba(243, 238, 228, 0.78);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+      animation: hintBreathe 3.8s ease-in-out infinite;
+    }
+
+    .envelope-hint .dot-gold {
+      color: var(--gold);
+      font-weight: 500;
+    }
+
+    .envelope-scene.is-opening .envelope-hint {
+      opacity: 0;
+      transform: translateY(6px);
+      animation: none;
+    }
+
+    @keyframes hintBreathe {
+      0%, 100% {
+        opacity: 0.68;
+      }
+      50% {
+        opacity: 0.96;
+      }
+    }
+
+    /* ==========================================================================
+       TARJETA DE LA CARTA DESPLEGADA (MODO LECTURA)
+       ========================================================================== */
+    .letter-view {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+      padding:
+        max(24px, env(safe-area-inset-top))
+        max(16px, env(safe-area-inset-right))
+        max(32px, env(safe-area-inset-bottom))
+        max(16px, env(safe-area-inset-left));
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition:
+        opacity 0.68s var(--ease-silk),
+        visibility 0.68s;
+    }
+
+    .letter-view.is-visible {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .letter-paper {
+      position: relative;
+      flex-shrink: 0;
+      width: 100%;
+      max-width: 580px;
+      margin: auto;
+      transform: translateY(38px) scale(0.965);
+      transition: transform 0.85s var(--ease-silk);
+      background-color: var(--paper-cream);
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.55) 0%, transparent 55%),
+        linear-gradient(180deg, #fcf9f2 0%, var(--paper-cream) 48%, #f4ede0 100%),
+        var(--paper-grain);
+      color: var(--paper-ink);
+      border-radius: 10px;
+      padding: clamp(28px, 7vw, 54px) clamp(22px, 6.5vw, 52px) clamp(26px, 6vw, 44px);
+      box-shadow:
+        0 30px 70px -16px rgba(2, 5, 14, 0.74),
+        0 12px 26px -12px rgba(2, 5, 14, 0.45),
+        inset 0 0 0 1px rgba(230, 199, 133, 0.35);
+      overflow: hidden;
+    }
+
+    .letter-view.is-visible .letter-paper {
+      transform: translateY(0) scale(1);
+    }
+
+    /* Marco interior fino y elegante */
+    .letter-paper::before {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border: 1px solid rgba(196, 163, 98, 0.28);
+      border-radius: 6px;
+      pointer-events: none;
+    }
+
+    /* Pliegue suave de papel que se relaja al desplegarse */
+    .letter-paper::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 36px;
+      transform: translateY(-50%);
+      background: linear-gradient(
+        180deg,
+        transparent 0%,
+        rgba(128, 108, 78, 0.065) 48%,
+        rgba(255, 255, 255, 0.34) 52%,
+        transparent 100%
+      );
+      opacity: 0.9;
+      transition: opacity 1.3s ease 0.25s;
+      pointer-events: none;
+    }
+
+    .letter-view.is-visible .letter-paper::after {
+      opacity: 0.28;
+    }
+
+    /* Ornamento superior con destello dorado */
+    .letter-ornament {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      color: var(--gold-deep);
+    }
+
+    .letter-ornament::before,
+    .letter-ornament::after {
+      content: "";
+      width: 36px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(185, 147, 76, 0.55), transparent);
+    }
+
+    .letter-ornament svg {
+      width: 14px;
+      height: 14px;
+      fill: currentColor;
+      opacity: 0.85;
+    }
+
+    /* Encabezado y fecha */
+    .letter-header {
+      margin-bottom: 24px;
+    }
+
+    .letter-date {
+      display: block;
+      text-align: center;
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 400;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--paper-ink-soft);
+      margin-bottom: 22px;
+    }
+
+    .letter-greeting {
+      font-family: var(--font-serif);
+      font-size: clamp(1.38rem, 4.6vw, 1.65rem);
+      font-weight: 500;
+      line-height: 1.3;
+      color: var(--paper-ink);
+    }
+
+    /* Cuerpo de la carta */
+    .letter-body {
+      font-family: var(--font-serif);
+      font-size: clamp(1.01rem, 3.6vw, 1.1rem);
+      line-height: 1.82;
+      color: #352f2a;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .letter-closing {
+      font-style: italic;
+      color: #2a241f;
+      margin-top: 4px;
+    }
+
+    /* Firma */
+    .letter-signature {
+      margin-top: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      text-align: right;
+      font-family: var(--font-serif);
+      color: var(--paper-ink);
+    }
+
+    .signature-label {
+      font-size: 0.96rem;
+      font-style: italic;
+      color: var(--paper-ink-soft);
+    }
+
+    .signature-name {
+      margin-top: 4px;
+      font-size: clamp(1.22rem, 4.2vw, 1.4rem);
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      color: var(--paper-ink);
+    }
+
+    /* Pie discreto con botón para volver a guardar la carta */
+    .letter-footer {
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(185, 147, 76, 0.22);
+      display: flex;
+      justify-content: center;
+    }
+
+    .fold-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(185, 147, 76, 0.42);
+      background: rgba(230, 199, 133, 0.1);
+      color: #6b5630;
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition:
+        background-color 0.28s ease,
+        border-color 0.28s ease,
+        color 0.28s ease,
+        transform 0.28s var(--ease-silk);
+    }
+
+    .fold-button svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .fold-button:hover {
+      background: rgba(230, 199, 133, 0.24);
+      border-color: rgba(185, 147, 76, 0.72);
+      color: #4a391c;
+      transform: translateY(-1px);
+    }
+
+    .fold-button:active {
+      transform: scale(0.98);
+    }
+
+    .fold-button:focus-visible {
+      outline: 2px solid var(--gold-deep);
+      outline-offset: 3px;
+    }
+
+    /* ==========================================================================
+       EFECTO DE LECTURA: FADE-IN PROGRESIVO POR PÁRRAFOS
+       ========================================================================== */
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(12px);
+      transition:
+        opacity 0.8s var(--ease-silk),
+        transform 0.85s var(--ease-silk);
+    }
+
+    .letter-view.is-revealed .reveal-item {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==========================================================================
+       AJUSTES PARA PANTALLAS PEQUEÑAS Y REDUCCIÓN DE MOVIMIENTO
+       ========================================================================== */
+    @media (max-width: 400px) {
+      .wax-seal {
+        width: 60px;
+        height: 60px;
+      }
+
+      .wax-seal-year {
+        font-size: 14.5px;
+      }
+
+      .letter-paper::before {
+        inset: 9px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.2s !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Fondo sutil de luces bokeh y destellos de medianoche -->
+  <canvas id="midnight-canvas" aria-hidden="true"></canvas>
+
+  <main class="stage">
+    <!-- ======================================================================
+         1. PANTALLA INICIAL: SOBRE CERRADO CON SELLO DORADO 2027
+         ====================================================================== -->
+    <section class="envelope-scene" id="envelopeScene" aria-label="Sobre cerrado">
+      <button
+        type="button"
+        class="envelope-trigger"
+        id="envelopeTrigger"
+        aria-expanded="false"
+        aria-controls="letterView"
+        aria-label="Abrir carta de Feliz Año Nuevo 2027"
+      >
+        <div class="envelope-body">
+          <div class="envelope-back"></div>
+
+          <!-- Vista previa de la carta que se desliza hacia arriba al abrir -->
+          <div class="envelope-sheet-clip" aria-hidden="true">
+            <div class="envelope-sheet">
+              <span class="sheet-peek-date" id="peekDate">31 de diciembre de 2026</span>
+              <span class="sheet-peek-title" id="peekGreeting">Para La Crespa,</span>
+              <div class="sheet-peek-lines">
+                <span></span>
+                <span></span>
+                <span></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bolsillo frontal -->
+          <div class="envelope-front" aria-hidden="true">
+            <div class="envelope-side-left"></div>
+            <div class="envelope-side-right"></div>
+            <div class="envelope-bottom-shadow">
+              <div class="envelope-bottom"></div>
+            </div>
+          </div>
+
+          <!-- Solapa superior 3D -->
+          <div class="envelope-flap-wrap" aria-hidden="true">
+            <div class="flap-face">
+              <div class="flap-front-shadow">
+                <div class="flap-front"></div>
+              </div>
+            </div>
+            <div class="flap-face flap-back"></div>
+          </div>
+
+          <!-- Sello circular dorado 2027 -->
+          <div class="wax-seal" aria-hidden="true">
+            <span class="wax-seal-year">2027</span>
+          </div>
+        </div>
+      </button>
+
+      <p class="envelope-hint" id="envelopeHint">
+        <span>Tienes una carta pendiente</span>
+        <span class="dot-gold" aria-hidden="true">·</span>
+        <span>Toca para abrir</span>
+      </p>
+    </section>
+
+    <!-- ======================================================================
+         2. CARTA DESPLEGADA (TEXTOS EDITABLES CLARAMENTE MARCADOS)
+         ====================================================================== -->
+    <article
+      class="letter-view"
+      id="letterView"
+      aria-hidden="true"
+      aria-label="Carta de Feliz Año Nuevo 2027"
+    >
+      <div class="letter-paper">
+        <div class="letter-ornament reveal-item" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" />
+          </svg>
+        </div>
+
+        <header class="letter-header">
+          <!-- ✏️ EDITA AQUÍ LA FECHA SI LO DESEAS -->
+          <time class="letter-date reveal-item" id="letterDate" datetime="2026-12-31">
+            31 de diciembre de 2026
+          </time>
+
+          <!-- ✏️ EDITA AQUÍ EL NOMBRE DEL DESTINATARIO -->
+          <h1 class="letter-greeting reveal-item" id="letterGreeting">
+            Para La Crespa,
+          </h1>
+        </header>
+
+        <!-- ✏️ EDITA AQUÍ LOS PÁRRAFOS DE TU CARTA -->
+        <div class="letter-body">
+          <p class="reveal-item">
+            Sé que las cosas entre nosotros cambiaron y que el tiempo ha seguido pasando, pero no quería dejar que terminara el año sin escribirte esto. En estas fechas es imposible no acordarse de ti y de todo lo que vivimos juntos.
+          </p>
+
+          <p class="reveal-item">
+            A veces todavía me acuerdo de la nada de tus risas, de esas charlas larguísimas en las que se nos iban las horas sin darnos cuenta y de lo tranquilo que me sentía cuando estaba contigo. Son cosas que uno no olvida así nomás. No te escribo para incomodarte ni para remover nada malo, solo porque fuiste alguien demasiado especial en mi vida y me nace desearte lo mejor de verdad.
+          </p>
+
+          <p class="reveal-item">
+            Espero que este 2027 te trate súper bien, que te pasen cosas muy bonitas, que logres todo eso que me contabas con tantas ganas y que nunca dejes de sonreír como lo haces. Te mereces estar feliz y en paz.
+          </p>
+
+          <p class="reveal-item">
+            Pase lo que pase, siempre voy a recordar lo nuestro con mucho cariño. Porque aunque la vida siga y cada quien esté en lo suyo, para mí siempre eres mi baile inolvidable.
+          </p>
+
+          <p class="letter-closing reveal-item">
+            Feliz Año Nuevo.
+          </p>
+        </div>
+
+        <!-- ✏️ EDITA AQUÍ TU FIRMA -->
+        <div class="letter-signature reveal-item">
+          <span class="signature-label">Con cariño,</span>
+          <span class="signature-name">Juan José Narváez</span>
+        </div>
+
+        <footer class="letter-footer reveal-item">
+          <button type="button" class="fold-button" id="closeLetterBtn">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="14" rx="2" />
+              <path d="M3 7l9 6 9-6" />
+            </svg>
+            <span>Guardar carta en el sobre</span>
+          </button>
+        </footer>
+      </div>
+    </article>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ======================================================================
+         REFERENCIAS DEL DOM
+         ====================================================================== */
+      const envelopeScene = document.getElementById("envelopeScene");
+      const envelopeTrigger = document.getElementById("envelopeTrigger");
+      const letterView = document.getElementById("letterView");
+      const closeLetterBtn = document.getElementById("closeLetterBtn");
+      const revealItems = Array.from(letterView.querySelectorAll(".reveal-item"));
+
+      // Sincroniza automáticamente la vista previa del sobre con el texto editado en la carta
+      const letterDate = document.getElementById("letterDate");
+      const letterGreeting = document.getElementById("letterGreeting");
+      const peekDate = document.getElementById("peekDate");
+      const peekGreeting = document.getElementById("peekGreeting");
+
+      if (letterDate && peekDate) {
+        peekDate.textContent = letterDate.textContent.trim();
+      }
+      if (letterGreeting && peekGreeting) {
+        peekGreeting.textContent = letterGreeting.textContent.trim();
+      }
+
+      /* ======================================================================
+         CONTROL DE ANIMACIONES DE APERTURA Y CIERRE
+         ====================================================================== */
+      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let isOpen = false;
+      let isAnimating = false;
+      let timers = [];
+
+      function schedule(fn, delay) {
+        const id = window.setTimeout(fn, prefersReducedMotion ? Math.min(delay, 60) : delay);
+        timers.push(id);
+        return id;
+      }
+
+      function clearTimers() {
+        timers.forEach((id) => window.clearTimeout(id));
+        timers = [];
+      }
+
+      // Asigna retrasos escalonados para el fade-in suave párrafo por párrafo
+      function applyStaggerDelays() {
+        revealItems.forEach((item, index) => {
+          const delayMs = prefersReducedMotion ? 0 : 120 + index * 190;
+          item.style.transitionDelay = `${delayMs}ms`;
+        });
+      }
+
+      function resetStaggerDelays() {
+        revealItems.forEach((item) => {
+          item.style.transitionDelay = "0ms";
+        });
+      }
+
+      function openLetter() {
+        if (isOpen || isAnimating) return;
+        isAnimating = true;
+        clearTimers();
+
+        envelopeTrigger.setAttribute("aria-expanded", "true");
+        envelopeScene.classList.add("is-opening");
+
+        // Paso 1: El sello dorado se desvanece suavemente
+        envelopeTrigger.classList.add("is-unsealing");
+
+        // Paso 2: La solapa superior se abre en 3D
+        schedule(() => {
+          envelopeTrigger.classList.add("is-flap-open");
+        }, 260);
+
+        // Paso 3: La solapa pasa detrás de la hoja al superar los 90°
+        schedule(() => {
+          envelopeTrigger.classList.add("is-flap-behind");
+        }, 610);
+
+        // Paso 4: La hoja de la carta se desliza hacia arriba
+        schedule(() => {
+          envelopeTrigger.classList.add("is-letter-rising");
+        }, 670);
+
+        // Paso 5: El sobre se retira y la carta se despliega centrada para lectura
+        schedule(() => {
+          letterView.scrollTop = 0;
+          envelopeScene.classList.add("is-hidden");
+          letterView.setAttribute("aria-hidden", "false");
+          letterView.classList.add("is-visible");
+          applyStaggerDelays();
+
+          // Pequeña espera para activar el fade-in progresivo por párrafos
+          schedule(() => {
+            letterView.classList.add("is-revealed");
+            isOpen = true;
+            isAnimating = false;
+          }, 140);
+        }, 1260);
+      }
+
+      function closeLetter() {
+        if (!isOpen || isAnimating) return;
+        isAnimating = true;
+        clearTimers();
+
+        // Si el usuario hizo scroll dentro de la carta, regresa suavemente arriba
+        if (letterView.scrollTop > 12) {
+          letterView.scrollTo({ top: 0, behavior: prefersReducedMotion ? "auto" : "smooth" });
+        }
+
+        // Paso 1: Ocultar texto y replegar la tarjeta de la carta
+        resetStaggerDelays();
+        letterView.classList.remove("is-revealed");
+        letterView.classList.remove("is-visible");
+        letterView.setAttribute("aria-hidden", "true");
+
+        // Paso 2: Reaparece el sobre abierto con la carta asomada
+        schedule(() => {
+          envelopeScene.classList.remove("is-hidden");
+        }, 300);
+
+        // Paso 3: La hoja vuelve a deslizarse dentro del sobre
+        schedule(() => {
+          envelopeTrigger.classList.remove("is-letter-rising");
+        }, 580);
+
+        // Paso 4: La solapa vuelve a cerrarse en 3D
+        schedule(() => {
+          envelopeTrigger.classList.remove("is-flap-open");
+        }, 1020);
+
+        schedule(() => {
+          envelopeTrigger.classList.remove("is-flap-behind");
+        }, 1360);
+
+        // Paso 5: Reaparece el sello 2027 y el texto de invitación tras cerrarse la solapa
+        schedule(() => {
+          envelopeTrigger.classList.remove("is-unsealing");
+          envelopeScene.classList.remove("is-opening");
+          envelopeTrigger.setAttribute("aria-expanded", "false");
+          isOpen = false;
+          isAnimating = false;
+        }, 1780);
+      }
+
+      envelopeTrigger.addEventListener("click", openLetter);
+      closeLetterBtn.addEventListener("click", closeLetter);
+
+      // Permite cerrar también con la tecla Escape en escritorio
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && isOpen && !isAnimating) {
+          closeLetter();
+        }
+      });
+
+      /* ======================================================================
+         FONDO SUTIL DE LUCES BOKEH Y DESTELLOS DE MEDIANOCHE
+         ====================================================================== */
+      const canvas = document.getElementById("midnight-canvas");
+      const ctx = canvas.getContext("2d");
+
+      let width = 0;
+      let height = 0;
+      let particles = [];
+      let stars = [];
+      let animationFrameId = null;
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        canvas.style.width = `${width}px`;
+        canvas.style.height = `${height}px`;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function initAtmosphere() {
+        resizeCanvas();
+        const isCompact = width < 600;
+        const bokehCount = isCompact ? 14 : 22;
+        const starCount = isCompact ? 22 : 36;
+
+        particles = Array.from({ length: bokehCount }, () => {
+          const isWarm = Math.random() > 0.28;
+          return {
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: 18 + Math.random() * (isCompact ? 42 : 62),
+            vx: (Math.random() - 0.5) * 0.14,
+            vy: -0.06 - Math.random() * 0.14,
+            baseAlpha: isWarm ? 0.03 + Math.random() * 0.055 : 0.02 + Math.random() * 0.035,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.004 + Math.random() * 0.006,
+            color: isWarm ? "230, 199, 133" : "162, 184, 232"
+          };
+        });
+
+        stars = Array.from({ length: starCount }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height * 0.85,
+          r: 0.6 + Math.random() * 1.35,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.008 + Math.random() * 0.014,
+          maxAlpha: 0.18 + Math.random() * 0.42,
+          warm: Math.random() > 0.45
+        }));
+      }
+
+      function drawFrame(animate) {
+        ctx.clearRect(0, 0, width, height);
+
+        // Luces bokeh lentas y cálidas
+        for (const p of particles) {
+          if (animate) {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.phase += p.speed;
+
+            if (p.y + p.r < -20) {
+              p.y = height + p.r + 10;
+              p.x = Math.random() * width;
+            }
+            if (p.x < -p.r - 20) p.x = width + p.r;
+            if (p.x > width + p.r + 20) p.x = -p.r;
+          }
+
+          const alpha = p.baseAlpha * (0.65 + 0.35 * Math.sin(p.phase));
+          const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+          grad.addColorStop(0, `rgba(${p.color}, ${alpha})`);
+          grad.addColorStop(0.55, `rgba(${p.color}, ${alpha * 0.35})`);
+          grad.addColorStop(1, `rgba(${p.color}, 0)`);
+
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Destellos estelares muy sutiles
+        for (const s of stars) {
+          if (animate) {
+            s.phase += s.speed;
+          }
+          const twinkle = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(s.phase));
+          const alpha = s.maxAlpha * twinkle;
+          ctx.fillStyle = s.warm
+            ? `rgba(242, 220, 168, ${alpha})`
+            : `rgba(224, 232, 255, ${alpha})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function loop() {
+        drawFrame(true);
+        animationFrameId = window.requestAnimationFrame(loop);
+      }
+
+      initAtmosphere();
+
+      if (prefersReducedMotion) {
+        drawFrame(false);
+      } else {
+        loop();
+      }
+
+      // Pausa el canvas si la pestaña queda en segundo plano para ahorrar batería en celular
+      document.addEventListener("visibilitychange", () => {
+        if (prefersReducedMotion) return;
+        if (document.hidden) {
+          if (animationFrameId) {
+            window.cancelAnimationFrame(animationFrameId);
+            animationFrameId = null;
+          }
+        } else if (!animationFrameId) {
+          loop();
+        }
+      });
+
+      let resizeTimer;
+      window.addEventListener("resize", () => {
+        window.clearTimeout(resizeTimer);
+        resizeTimer = window.setTimeout(() => {
+          initAtmosphere();
+          if (prefersReducedMotion) drawFrame(false);
+        }, 160);
+      });
+    })();
+  </script>
+</body>
+</html>
